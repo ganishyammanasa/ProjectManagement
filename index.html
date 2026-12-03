@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Project Tracker — Sample</title>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f2f4f6;--surface:#fff;--ink:#17212b;--muted:#667585;--line:#dde3e9;--accent:#0e7c7b;--accent-soft:#dff1f0;--hi:#c2410c;--med:#b7791f;--low:#3f7d4e}
+@media(prefers-color-scheme:dark){:root{--bg:#10171e;--surface:#18222c;--ink:#e8eef3;--muted:#8d9bab;--line:#2a3745;--accent:#3cc0bd;--accent-soft:#17353a;--hi:#f08a5d;--med:#e4b25a;--low:#7cc48c}}
+*{box-sizing:border-box;margin:0}
+body{font-family:Manrope,system-ui,sans-serif;background:var(--bg);color:var(--ink);display:flex;min-height:100vh;font-size:14px}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+aside{width:210px;background:var(--surface);border-right:1px solid var(--line);padding:20px 14px;display:flex;flex-direction:column;gap:4px;position:sticky;top:0;height:100vh}
+.brand{font-weight:800;font-size:18px;padding:0 8px 18px}
+.nav{background:none;border:0;text-align:left;padding:9px 10px;border-radius:8px;color:var(--muted);font-weight:500}
+.nav.on{background:var(--accent-soft);color:var(--accent);font-weight:700}
+.nav:hover:not(.on){background:var(--bg)}
+.me{margin-top:auto;font-size:12px;color:var(--muted);padding:8px}
+main{flex:1;padding:28px 32px;min-width:0}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px;gap:12px;flex-wrap:wrap}
+h1{font-size:24px;font-weight:800}
+h2{font-size:15px;font-weight:700;margin-bottom:12px}
+.btn{background:var(--accent);color:#fff;border:0;border-radius:8px;padding:9px 14px;font-weight:700}
+.btn.ghost{background:none;color:var(--ink);border:1px solid var(--line)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin-bottom:20px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px}
+.stat b{font-size:26px;display:block}
+.stat span{color:var(--muted);font-size:12px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px}
+.bar-row{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.bar-row .n{width:90px;font-weight:500}
+.bar{flex:1;height:8px;background:var(--bg);border-radius:4px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent)}
+.list-item{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}
+.list-item:last-child{border:0}
+.muted{color:var(--muted);font-size:12px}
+.av{width:28px;height:28px;border-radius:50%;display:inline-grid;place-items:center;color:#fff;font-weight:700;font-size:11px;flex:none}
+.board{display:grid;grid-template-columns:repeat(4,minmax(220px,1fr));gap:14px;overflow-x:auto;padding-bottom:8px}
+.col{background:var(--bg);border-radius:10px;min-height:200px}
+.col h3{font-size:13px;padding:2px 4px 10px;display:flex;justify-content:space-between}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:12px;margin-bottom:10px;border-left:4px solid var(--line)}
+.card.High{border-left-color:var(--hi)}.card.Medium{border-left-color:var(--med)}.card.Low{border-left-color:var(--low)}
+.card h4{font-size:13px;margin-bottom:6px}
+.card .meta{display:flex;justify-content:space-between;align-items:center;margin-top:10px;gap:6px}
+.card select{font-size:12px;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:3px}
+.tag{font-size:11px;background:var(--accent-soft);color:var(--accent);padding:2px 8px;border-radius:99px;font-weight:700}
+.team{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+.member{display:flex;gap:12px;align-items:center}
+.member .av{width:42px;height:42px;font-size:14px}
+select.f,input.f{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+dialog{border:1px solid var(--line);border-radius:12px;padding:22px;width:min(440px,92vw);background:var(--surface);color:var(--ink)}
+dialog::backdrop{background:rgba(10,15,20,.5)}
+dialog label{display:block;font-size:12px;font-weight:700;margin:12px 0 4px}
+dialog input,dialog select,dialog textarea{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.actions{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}
+.over{color:var(--hi);font-weight:700}
+@media(max-width:760px){body{flex-direction:column}aside{width:100%;height:auto;flex-direction:row;overflow-x:auto;position:static;padding:10px}.brand,.me{display:none}main{padding:18px}.grid2{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<aside>
+  <div class="brand">Project Tracker</div>
+  <button class="nav on" data-v="dash">Dashboard</button>
+  <button class="nav" data-v="board">Task board</button>
+  <button class="nav" data-v="team">Team</button>
+  <div class="me">Sample data · saved in this browser</div>
+</aside>
+<main>
+  <header>
+    <h1 id="title">Dashboard</h1>
+    <div class="row" id="tools"></div>
+  </header>
+  <div id="view"></div>
+</main>
+
+<dialog id="taskDlg">
+  <h2>Add task</h2>
+  <label for="tTitle">Title</label><input id="tTitle">
+  <div class="two">
+    <div><label for="tProj">Project</label><select id="tProj"></select></div>
+    <div><label for="tWho">Assign to</label><select id="tWho"></select></div>
+    <div><label for="tPri">Priority</label><select id="tPri"><option>High</option><option selected>Medium</option><option>Low</option></select></div>
+    <div><label for="tDue">Due date</label><input id="tDue" type="date"></div>
+  </div>
+  <div class="actions"><button class="btn ghost" id="tCancel">Cancel</button><button class="btn" id="tSave">Save task</button></div>
+</dialog>
+
+<dialog id="memDlg">
+  <h2>Add team member</h2>
+  <label for="mName">Full name</label><input id="mName">
+  <label for="mRole">Role</label><input id="mRole">
+  <div class="actions"><button class="btn ghost" id="mCancel">Cancel</button><button class="btn" id="mSave">Save member</button></div>
+</dialog>
+
+<script>
+const COLORS=['#0e7c7b','#7c4dbd','#c2410c','#2563a8','#a1306b','#5b7f1f','#8a5a14'];
+const STATUS=['To Do','In Progress','In Review','Done'];
+const day=n=>{const d=new Date();d.setDate(d.getDate()+n);return d.toISOString().slice(0,10)};
+
+const SEED={
+  projects:['Website Redesign','Mobile App v2','Data Migration','Marketing Launch'],
+  members:[
+    {id:1,name:'Aarav Mehta',role:'Project Manager'},
+    {id:2,name:'Priya Nair',role:'UI/UX Designer'},
+    {id:3,name:'Rohan Verma',role:'Frontend Developer'},
+    {id:4,name:'Sneha Iyer',role:'Backend Developer'},
+    {id:5,name:'Karan Shah',role:'QA Engineer'},
+    {id:6,name:'Divya Reddy',role:'Content Strategist'}
+  ],
+  tasks:[
+    {id:1,title:'Design new homepage mockups',project:'Website Redesign',who:2,pri:'High',status:'In Progress',due:day(2)},
+    {id:2,title:'Build responsive navigation',project:'Website Redesign',who:3,pri:'Medium',status:'To Do',due:day(5)},
+    {id:3,title:'Set up REST API for notifications',project:'Mobile App v2',who:4,pri:'High',status:'In Progress',due:day(1)},
+    {id:4,title:'Test login and signup flows',project:'Mobile App v2',who:5,pri:'Medium',status:'In Review',due:day(-1)},
+    {id:5,title:'Map legacy database tables',project:'Data Migration',who:4,pri:'High',status:'Done',due:day(-4)},
+    {id:6,title:'Write migration rollback plan',project:'Data Migration',who:1,pri:'Medium',status:'To Do',due:day(7)},
+    {id:7,title:'Draft launch announcement blog',project:'Marketing Launch',who:6,pri:'Low',status:'In Review',due:day(3)},
+    {id:8,title:'Prepare social media calendar',project:'Marketing Launch',who:6,pri:'Medium',status:'To Do',due:day(6)},
+    {id:9,title:'Create app icon set',project:'Mobile App v2',who:2,pri:'Low',status:'Done',due:day(-2)},
+    {id:10,title:'Fix checkout page layout bug',project:'Website Redesign',who:3,pri:'High',status:'To Do',due:day(0)},
+    {id:11,title:'Regression test suite for v2',project:'Mobile App v2',who:5,pri:'Medium',status:'In Progress',due:day(4)},
+    {id:12,title:'Kickoff meeting with stakeholders',project:'Marketing Launch',who:1,pri:'Low',status:'Done',due:day(-6)}
+  ]
+};
+
+let S;
+try{S=JSON.parse(localStorage.getItem('pt-sample'))}catch(e){}
+if(!S||!S.tasks)S=JSON.parse(JSON.stringify(SEED));
+const save=()=>{try{localStorage.setItem('pt-sample',JSON.stringify(S))}catch(e){}};
+
+let view='dash',fProj='',fMem='';
+const $=s=>document.querySelector(s);
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const mem=id=>S.members.find(m=>m.id==id)||{name:'Unassigned',id:0};
+const ini=n=>n.split(' ').map(w=>w[0]).join('').slice(0,2);
+const av=m=>`<span class="av" style="background:${COLORS[m.id%COLORS.length]}" title="${esc(m.name)}">${esc(ini(m.name))}</span>`;
+const overdue=t=>t.status!=='Done'&&t.due<day(0);
+const fmt=d=>d?new Date(d+'T00:00').toLocaleDateString('en-IN',{day:'numeric',month:'short'}):'—';
+
+function dash(){
+  const t=S.tasks,done=t.filter(x=>x.status==='Done').length;
+  const open=t.filter(x=>x.status!=='Done');
+  const max=Math.max(1,...S.members.map(m=>open.filter(x=>x.who==m.id).length));
+  const soon=[...open].sort((a,b)=>a.due.localeCompare(b.due)).slice(0,5);
+  return `<div class="stats">
+    <div class="stat"><b>${t.length}</b><span>Total tasks</span></div>
+    <div class="stat"><b>${t.filter(x=>x.status==='In Progress').length}</b><span>In progress</span></div>
+    <div class="stat"><b>${done}</b><span>Completed</span></div>
+    <div class="stat"><b class="${open.some(overdue)?'over':''}">${t.filter(overdue).length}</b><span>Overdue</span></div>
+    <div class="stat"><b>${S.projects.length}</b><span>Projects</span></div>
+  </div>
+  <div class="grid2">
+    <div class="panel"><h2>Team workload</h2>${S.members.map(m=>{const n=open.filter(x=>x.who==m.id).length;
+      return `<div class="bar-row"><span class="n">${esc(m.name.split(' ')[0])}</span><div class="bar"><i style="width:${n/max*100}%"></i></div><span class="muted">${n} open</span></div>`}).join('')}</div>
+    <div class="panel"><h2>Due soonest</h2>${soon.map(x=>`<div class="list-item"><div><div>${esc(x.title)}</div><div class="muted">${esc(x.project)} · ${esc(mem(x.who).name)}</div></div><span class="${overdue(x)?'over':'muted'}">${fmt(x.due)}</span></div>`).join('')||'<p class="muted">All tasks are complete.</p>'}</div>
+  </div>
+  <div class="panel" style="margin-top:16px"><h2>Progress by project</h2>${S.projects.map(p=>{const pt=t.filter(x=>x.project===p),d=pt.filter(x=>x.status==='Done').length,pc=pt.length?Math.round(d/pt.length*100):0;
+    return `<div class="bar-row"><span class="n" style="width:150px">${esc(p)}</span><div class="bar"><i style="width:${pc}%"></i></div><span class="muted">${pc}%</span></div>`}).join('')}</div>`;
+}
+
+function board(){
+  const list=S.tasks.filter(t=>(!fProj||t.project===fProj)&&(!fMem||t.who==fMem));
+  return `<div class="board">${STATUS.map(s=>{const c=list.filter(t=>t.status===s);
+    return `<div class="col"><h3><span>${s}</span><span class="muted">${c.length}</span></h3>${c.map(t=>`
+      <div class="card ${t.pri}"><h4>${esc(t.title)}</h4><span class="tag">${esc(t.project)}</span>
+      <div class="meta"><span class="row" style="gap:6px">${av(mem(t.who))}<span class="${overdue(t)?'over':'muted'}">${fmt(t.due)}</span></span>
+      <span class="row" style="gap:4px"><select data-move="${t.id}" aria-label="Move task">${STATUS.map(x=>`<option ${x===t.status?'selected':''}>${x}</option>`).join('')}</select><button class="btn ghost" data-del="${t.id}" aria-label="Delete task" style="padding:2px 8px">×</button></span></div></div>`).join('')||'<p class="muted" style="padding:4px">No tasks here.</p>'}</div>`}).join('')}</div>`;
+}
+
+function team(){
+  return `<div class="team">${S.members.map(m=>{const mine=S.tasks.filter(t=>t.who==m.id),o=mine.filter(t=>t.status!=='Done').length;
+    return `<div class="panel member">${av(m).replace('class="av"','class="av"')}<div style="flex:1"><b>${esc(m.name)}</b><div class="muted">${esc(m.role)}</div><div class="muted">${o} open · ${mine.length-o} done</div></div></div>`}).join('')}</div>`;
+}
+
+function render(){
+  document.querySelectorAll('.nav').forEach(b=>b.classList.toggle('on',b.dataset.v===view));
+  $('#title').textContent={dash:'Dashboard',board:'Task board',team:'Team'}[view];
+  const filters=view==='board'?`<select class="f" id="fp" aria-label="Filter by project"><option value="">All projects</option>${S.projects.map(p=>`<option ${p===fProj?'selected':''}>${esc(p)}</option>`).join('')}</select>
+    <select class="f" id="fm" aria-label="Filter by member"><option value="">All members</option>${S.members.map(m=>`<option value="${m.id}" ${m.id==fMem?'selected':''}>${esc(m.name)}</option>`).join('')}</select>`:'';
+  $('#tools').innerHTML=filters+(view==='team'?'<button class="btn" id="addM">Add member</button>':'<button class="btn" id="addT">Add task</button>')+'<button class="btn ghost" id="reset">Reset sample data</button>';
+  $('#view').innerHTML={dash,board,team}[view]();
+}
+
+document.addEventListener('click',e=>{
+  const t=e.target;
+  if(t.dataset.v){view=t.dataset.v;render()}
+  if(t.id==='addT'){
+    $('#tProj').innerHTML=S.projects.map(p=>`<option>${esc(p)}</option>`).join('');
+    $('#tWho').innerHTML=S.members.map(m=>`<option value="${m.id}">${esc(m.name)}</option>`).join('');
+    $('#tTitle').value='';$('#tDue').value=day(7);$('#taskDlg').showModal();
+  }
+  if(t.id==='tCancel')$('#taskDlg').close();
+  if(t.id==='tSave'){
+    const title=$('#tTitle').value.trim();if(!title){$('#tTitle').focus();return}
+    S.tasks.push({id:Date.now(),title,project:$('#tProj').value,who:+$('#tWho').value,pri:$('#tPri').value,status:'To Do',due:$('#tDue').value});
+    save();$('#taskDlg').close();render();
+  }
+  if(t.id==='addM'){$('#mName').value='';$('#mRole').value='';$('#memDlg').showModal()}
+  if(t.id==='mCancel')$('#memDlg').close();
+  if(t.id==='mSave'){
+    const name=$('#mName').value.trim();if(!name){$('#mName').focus();return}
+    S.members.push({id:Date.now()%100000,name,role:$('#mRole').value.trim()||'Team member'});
+    save();$('#memDlg').close();render();
+  }
+  if(t.dataset.del){S.tasks=S.tasks.filter(x=>x.id!=t.dataset.del);save();render()}
+  if(t.id==='reset'&&confirm('Restore the original sample data?')){S=JSON.parse(JSON.stringify(SEED));save();render()}
+});
+document.addEventListener('change',e=>{
+  const t=e.target;
+  if(t.dataset.move){S.tasks.find(x=>x.id==t.dataset.move).status=t.value;save();render()}
+  if(t.id==='fp'){fProj=t.value;render()}
+  if(t.id==='fm'){fMem=t.value;render()}
+});
+render();
+</script>
+</body>
+</html>
